@@ -2726,6 +2726,29 @@ def test_missingval_multi():
     assert_equal(expected, result)
 
 
+def test_empty_strings_ignored_in_column_type_deduction():
+    "Output: empty strings do not force a numeric column to str, and stay blank"
+    table = [["a", 1.5, 10], ["b", "", None], ["c", 12.25, ""], ["d", b"", 3]]
+    result = tabulate(table, headers=["k", "x", "n"], missingval="?", tablefmt="plain")
+    expected = "\n".join(
+        [
+            "k        x    n",
+            "a     1.5    10",
+            "b             ?",
+            "c    12.25",
+            "d             3",
+        ]
+    )
+    assert_equal(expected, result)
+
+
+def test_column_of_empty_strings():
+    "Output: a column containing only empty strings stays blank"
+    result = tabulate([["", 1], ["", 2]], tablefmt="plain")
+    expected = "  1\n  2"
+    assert_equal(expected, result)
+
+
 def test_column_alignment():
     "Output: custom alignment for text and numbers"
     expected = "\n".join(["-----  ---", "Alice   1", "  Bob  333", "-----  ---"])

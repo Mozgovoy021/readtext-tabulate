@@ -1,4 +1,5 @@
 - 0.9.1: Future version.
+  Ignore empty strings when deducing column types; blank cells stay blank.
 - 0.9.0: Drop support for Python 2.7, 3.5, 3.6.
   Migrate to pyproject.toml project layout (PEP 621).
   New output formats: `asciidoc`, various `*grid` and `*outline` formats.
