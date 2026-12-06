@@ -893,13 +893,20 @@ def _type(string, has_invisible=True, numparse=True):
     True
     >>> _type('\x1b[31m42\x1b[0m') is type(42)
     True
+    >>> _type("") is type(None)
+    True
+    >>> _type(b"") is type(None)
+    True
+
+    Empty strings are "blank" cells: like None, they do not affect the
+    deduced type of a column.
 
     """
 
     if has_invisible and isinstance(string, (str, bytes)):
         string = _strip_ansi(string)
 
-    if string is None:
+    if string is None or (isinstance(string, (bytes, str)) and not string):
         return type(None)
     elif hasattr(string, "isoformat"):  # datetime.datetime, date, and time
         return str
@@ -1189,6 +1196,8 @@ def _column_type(strings, has_invisible=True, numparse=True):
     True
     >>> _column_type([1, 2, None]) is int
     True
+    >>> _column_type([1, "", 2.5, b""]) is float
+    True
     >>> import datetime as dt
     >>> _column_type([dt.datetime(1991,2,19), dt.time(17,35)]) is str
     True
@@ -1212,6 +1221,8 @@ def _format(val, valtype, floatfmt, intfmt, missingval="", has_invisible=True):
     """  # noqa
     if val is None:
         return missingval
+    if isinstance(val, (bytes, str)) and not val:
+        return ""  # blank cells stay blank, whatever the column type
 
     if valtype is str:
         return f"{val}"
